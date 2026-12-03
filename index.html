@@ -83,6 +83,17 @@ let tab = 'huges', variant = 'normal', via = 'auction';
 const data = {};          // page key -> items
 const open = new Set();   // item ids with details open
 let uid = 0;
+const STORE = 'tradings-v1';
+function save(){
+  try { localStorage.setItem(STORE, JSON.stringify({ data, uid })); }
+  catch (e) { alert('Could not save: browser storage is full or blocked.'); }
+}
+function loadSaved(){
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (s) { Object.assign(data, s.data || {}); uid = s.uid || 0; }
+  } catch (e) {}
+}
 
 const key = () => tab === 'huges' ? 'huge-' + variant : 'pets';
 const titleText = () => (tab === 'huges' ? (variant[0].toUpperCase() + variant.slice(1)) + ' Huges' : 'Normal Pets') + ' · ' + (via === 'auction' ? 'Auction' : 'Trade');
@@ -125,7 +136,7 @@ function render(){
       if (open.has(it.id)) { const d = document.createElement('div'); d.className = 'detail'; d.textContent = it.enchant; info.append(d); }
     }
     const x = document.createElement('button'); x.className = 'del'; x.textContent = '×'; x.title = 'Delete';
-    x.onclick = () => { data[key()] = data[key()].filter(i => i !== it); render(); };
+    x.onclick = () => { data[key()] = data[key()].filter(i => i !== it); save(); render(); };
     el.append(img, info, x); list.append(el);
   });
 }
@@ -141,7 +152,20 @@ function shell(html){
 }
 function readFile(f, cb){
   if (!f || !f.type.startsWith('image/')) return;
-  const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(f);
+  const r = new FileReader();
+  r.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 500 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/webp', 0.85));
+    };
+    im.onerror = () => cb(r.result);
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
 }
 
 function step1(){
@@ -182,12 +206,12 @@ function step2(src){
       id: ++uid, img: src, mode, source,
       enchant: $('#ench').value.trim(), name: $('#nm').value.trim(), price: $('#pr').value.trim()
     });
-    setVia(source); close(); render();
+    save(); setVia(source); close(); render();
   };
 }
 
 document.addEventListener('paste', e => { if (pasteHandler) pasteHandler(e); });
-render();
+loadSaved(); render();
 </script>
 </body>
 </html>
