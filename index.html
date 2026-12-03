@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tradings</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--text:#1c1e2b;--muted:#6b6f85;--line:#dfe2ee;--accent:#6c5ce7;--gold:#e0a800;--buy:#00a870;--sell:#e8505b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14151f;--card:#1e2030;--text:#eceefa;--muted:#9a9eb8;--line:#32354d;--accent:#8c7dff;--gold:#ffd04a;--buy:#2ee6a6;--sell:#ff7a85}}
+:root[data-theme="dark"]{--bg:#14151f;--card:#1e2030;--text:#eceefa;--muted:#9a9eb8;--line:#32354d;--accent:#8c7dff;--gold:#ffd04a;--buy:#2ee6a6;--sell:#ff7a85}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header,main{max-width:760px;margin:auto;padding:0 16px}
+header{padding-top:20px}
+h1{margin:0 0 14px;font-size:28px}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;color:var(--muted);font:600 16px inherit;padding:10px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--accent);border-color:var(--accent)}
+.sub{display:flex;gap:8px;margin:16px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:8px 20px;font:600 15px inherit;cursor:pointer}
+.chip.active{color:#fff;background:var(--accent);border-color:var(--accent)}
+.chip.active[data-v=gold]{background:var(--gold);color:#222;border-color:var(--gold)}
+.chip.active[data-v=rainbow]{background:linear-gradient(90deg,#ff5f6d,#ffc371,#7bed9f,#70a1ff,#a29bfe);color:#222;border-color:transparent}
+h2{font-size:20px;margin:16px 0}
+.grid{display:grid;gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:flex-start;position:relative}
+.item img{width:110px;height:110px;object-fit:contain;border-radius:10px;background:var(--bg);flex:none}
+.info{flex:1;min-width:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.tag.bought{background:var(--buy);color:#08261c}.tag.sold{background:var(--sell);color:#2a0a0d}
+.name{font-weight:700;font-size:16px}.price{color:var(--muted);font-size:14px}
+.det{background:none;border:0;padding:0;margin-top:6px;color:var(--accent);font:600 12px inherit;cursor:pointer;text-decoration:underline;display:block}
+.detail{margin-top:6px;padding:8px 10px;background:var(--bg);border-radius:8px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.del{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:34px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal{background:var(--card);border-radius:16px;padding:20px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 12px}
+.zone{border:2px dashed var(--accent);border-radius:12px;min-height:160px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:16px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input[type=text],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:15px inherit}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 15px inherit;cursor:pointer}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.preview{max-width:100%;max-height:180px;display:block;margin:0 auto;border-radius:10px}
+.seg{display:flex;gap:8px}
+.seg .chip{flex:1;padding:8px}
+.seg .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>tradings</h1>
+  <div class="tabs">
+    <button class="tab active" data-tab="huges">Huges</button>
+    <button class="tab" data-tab="pets">Normal Pets</button>
+  </div>
+</header>
+<main>
+  <div class="sub" id="sub">
+    <button class="chip" data-v="gold">Gold</button>
+    <button class="chip" data-v="rainbow">Rainbow</button>
+    <button class="chip active" data-v="normal">Normal</button>
+  </div>
+  <div class="sub" id="srcTabs">
+    <button class="chip active" data-s="auction">Auction</button>
+    <button class="chip" data-s="trade">Trade</button>
+  </div>
+  <h2 id="title"></h2>
+  <div class="grid" id="list"></div>
+</main>
+<button class="fab" id="add" aria-label="Add">+</button>
+<div id="modal"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let tab = 'huges', variant = 'normal', via = 'auction';
+const data = {};          // page key -> items
+const open = new Set();   // item ids with details open
+let uid = 0;
+
+const key = () => tab === 'huges' ? 'huge-' + variant : 'pets';
+const titleText = () => (tab === 'huges' ? (variant[0].toUpperCase() + variant.slice(1)) + ' Huges' : 'Normal Pets') + ' · ' + (via === 'auction' ? 'Auction' : 'Trade');
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  tab = t.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+  $('#sub').hidden = tab !== 'huges';
+  render();
+});
+document.querySelectorAll('#sub .chip').forEach(c => c.onclick = () => {
+  variant = c.dataset.v;
+  document.querySelectorAll('#sub .chip').forEach(x => x.classList.toggle('active', x === c));
+  render();
+});
+
+function setVia(v){
+  via = v;
+  document.querySelectorAll('#srcTabs .chip').forEach(x => x.classList.toggle('active', x.dataset.s === v));
+}
+document.querySelectorAll('#srcTabs .chip').forEach(c => c.onclick = () => { setVia(c.dataset.s); render(); });
+
+function render(){
+  $('#title').textContent = titleText();
+  const list = $('#list'); list.innerHTML = '';
+  const items = (data[key()] || []).filter(i => i.source === via);
+  if (!items.length) { list.innerHTML = '<div class="empty">Nothing here yet. Tap + to add one.</div>'; return; }
+  items.forEach(it => {
+    const el = document.createElement('div'); el.className = 'item';
+    const img = new Image(); img.src = it.img; img.alt = '';
+    const info = document.createElement('div'); info.className = 'info';
+    const tag = document.createElement('span'); tag.className = 'tag ' + it.mode; tag.textContent = it.mode === 'bought' ? 'I bought it' : 'I sold it';
+    info.append(tag);
+    if (it.name) { const n = document.createElement('div'); n.className = 'name'; n.textContent = it.name; info.append(n); }
+    if (it.price) { const p = document.createElement('div'); p.className = 'price'; p.textContent = it.price; info.append(p); }
+    if (it.enchant) {
+      const b = document.createElement('button'); b.className = 'det'; b.textContent = 'click for details/enchants';
+      b.onclick = () => { open.has(it.id) ? open.delete(it.id) : open.add(it.id); render(); };
+      info.append(b);
+      if (open.has(it.id)) { const d = document.createElement('div'); d.className = 'detail'; d.textContent = it.enchant; info.append(d); }
+    }
+    const x = document.createElement('button'); x.className = 'del'; x.textContent = '×'; x.title = 'Delete';
+    x.onclick = () => { data[key()] = data[key()].filter(i => i !== it); render(); };
+    el.append(img, info, x); list.append(el);
+  });
+}
+
+/* + flow: step 1 paste, step 2 details */
+let pasteHandler = null;
+$('#add').onclick = () => step1();
+
+function close(){ $('#modal').innerHTML = ''; pasteHandler = null; }
+function shell(html){
+  $('#modal').innerHTML = '<div class="overlay"><div class="modal">' + html + '</div></div>';
+  $('#modal .overlay').onclick = e => { if (e.target.classList.contains('overlay')) close(); };
+}
+function readFile(f, cb){
+  if (!f || !f.type.startsWith('image/')) return;
+  const r = new FileReader(); r.onload = () => cb(r.result); r.readAsDataURL(f);
+}
+
+function step1(){
+  shell('<h3>Paste a picture</h3><div class="zone"><div>Press Ctrl+V (or Cmd+V) to paste your picture here</div><div>or</div><button class="btn" id="pick">Choose a file</button></div><div class="row"><button class="btn" id="cancel">Cancel</button></div><input type="file" id="file" accept="image/*" hidden>');
+  $('#cancel').onclick = close;
+  $('#pick').onclick = () => $('#file').click();
+  $('#file').onchange = e => readFile(e.target.files[0], step2);
+  pasteHandler = e => {
+    const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.type.startsWith('image/'));
+    if (it) { e.preventDefault(); readFile(it.getAsFile(), step2); }
+  };
+}
+
+function step2(src){
+  pasteHandler = null;
+  let mode = 'bought', source = via;
+  shell('<h3>Add the enchantment</h3><img class="preview" id="pv" alt="">' +
+    '<label>What enchant? (optional)</label><textarea id="ench" placeholder="Type the enchant and any details..."></textarea>' +
+    '<label>Pet name (optional)</label><input type="text" id="nm">' +
+    '<label>Price / offer (optional)</label><input type="text" id="pr">' +
+    '<label>Type</label><div class="seg" id="segm"><button class="chip on" data-m="bought">I bought it</button><button class="chip" data-m="sold">I sold it</button></div>' +
+    '<label id="srcLbl">Bought from auction or trade</label><div class="seg" id="segs"><button class="chip' + (via === 'auction' ? ' on' : '') + '" data-s="auction">Auction</button><button class="chip' + (via === 'trade' ? ' on' : '') + '" data-s="trade">Trade</button></div>' +
+    '<div class="row"><button class="btn" id="cancel">Cancel</button><button class="btn pri" id="save">Add</button></div>');
+  $('#pv').src = src;
+  document.querySelectorAll('#segm .chip').forEach(c => c.onclick = () => {
+    mode = c.dataset.m;
+    document.querySelectorAll('#segm .chip').forEach(x => x.classList.toggle('on', x === c));
+    $('#srcLbl').textContent = mode === 'bought' ? 'Bought from auction or trade' : 'Sold through auction or trade';
+  });
+  document.querySelectorAll('#segs .chip').forEach(c => c.onclick = () => {
+    source = c.dataset.s;
+    document.querySelectorAll('#segs .chip').forEach(x => x.classList.toggle('on', x === c));
+  });
+  $('#cancel').onclick = close;
+  $('#save').onclick = () => {
+    const k = key();
+    (data[k] = data[k] || []).unshift({
+      id: ++uid, img: src, mode, source,
+      enchant: $('#ench').value.trim(), name: $('#nm').value.trim(), price: $('#pr').value.trim()
+    });
+    setVia(source); close(); render();
+  };
+}
+
+document.addEventListener('paste', e => { if (pasteHandler) pasteHandler(e); });
+render();
+</script>
+</body>
+</html>
